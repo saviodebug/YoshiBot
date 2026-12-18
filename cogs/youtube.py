@@ -442,6 +442,7 @@ class Youtube(commands.Cog):
     # =====================================================
 
     @commands.command(name="testvideo")
+    @commands.has_permissions(manage_guild=True)
     async def testvideo(self, ctx):
 
         videos = (
@@ -476,6 +477,7 @@ class Youtube(commands.Cog):
     # =====================================================
 
     @commands.command(name="testlive")
+    @commands.has_permissions(manage_guild=True)
     async def testlive(self, ctx):
 
         videos = (

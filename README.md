@@ -1,150 +1,274 @@
 # YoshiBot
 
-YoshiBot é um bot de automação e administração para Discord desenvolvido em Python com discord.py, criado para gerenciar uma comunidade real e atualmente executado 24/7 em ambiente cloud.
+Bot de Discord em Python (discord.py) que escrevi e mantenho para a comunidade Yoshizinho City e para o servidor de suporte e vendas de um software meu. Faz atendimento de tickets com IA, moderação, logs, integrações e roda com troca automática de servidor quando o principal cai.
 
-Este projeto foi desenvolvido por mim como uma solução prática para administração, atendimento, moderação e automações do servidor Yoshizinho City.
+Comunidade: https://discord.gg/2AHxXhb8Sh
 
-**Testar no Discord:** https://discord.gg/2AHxXhb8Sh
+## O que está aberto aqui e o que não está
 
-## Projeto em produção
+| | Versão 1 (este repositório) | Versão atual |
+|---|---|---|
+| Código | Aberto, licença MIT | Privado (repositório separado) |
+| Época | Agosto de 2026 | Em produção, atualizada até dezembro de 2026 |
+| Escopo | Comunidade: tickets, anti-spam, moderação, logs, cargos, YouTube | Tudo da v1 mais atendimento com IA, loja, recuperação após queda e contingência |
+| Testes | 2 (permissões dos comandos de teste do YouTube) | 311 métodos de teste |
 
-O bot está atualmente em funcionamento em um servidor real de Discord e hospedado 24/7 na Discloud.
+O código atual fica privado porque é o atendimento de uma loja ativa: tem a base de suporte, regras comerciais e configuração de produção. Este repositório guarda o código da v1, que continua funcional, e a descrição da versão atual com o que existe no código dela. Nada do código privado foi copiado para cá.
 
-**Testar no Discord:** https://discord.gg/2AHxXhb8Sh
+## Versão atual
 
-## Funcionalidades
+Descrição feita a partir do código e dos testes do repositório privado (dezembro de 2026).
 
-- Sistema de tickets com categorias para dúvida, sorteio, denúncia e tag criador
-- Modal/formulário antes da abertura de tickets que exigem resumo
-- Tickets numerados com contador persistente
-- Transcript automático antes do fechamento de tickets
-- Histórico e logs de tickets
-- Sistema de infrações com registro em canal privado do Discord
-- Anti-spam com detecção de flood, mensagens repetidas, excesso de menções, convites de Discord e links suspeitos
-- Sistema progressivo de punições com aviso, timeout e expulsão
-- Cargo automático para novos membros
-- Mensagem de boas-vindas
-- Logs de entrada e saída de membros
-- Sistema automático de Booster com cargo especial e logs
-- Sistema de cargos por reação
-- Painel de ajuda baseado no nível/cargo do usuário
-- Sistema de permissões para comandos administrativos e consultas de staff
-- Canal armadilha/honeypot com expulsão automática
-- Controle de envio de mídia por canal
-- Monitoramento automático de YouTube via YouTube Data API v3
-- Notificação de vídeos e lives
-- Sistema de logs
-- Estatísticas e status operacional do bot
-- Comandos administrativos e consultas de histórico
-- Persistência de estado e registros usando canais privados do Discord
-- Deploy 24/7 na Discloud
+### Atendimento de tickets com IA
 
-## Comandos
+- Junta as mensagens que o cliente manda em sequência, lê o texto das imagens anexadas com OCR no próprio servidor e remove dados pessoais (e-mail, telefone, CPF, chaves, links, menções) antes de qualquer chamada externa.
+- Escolhe os artigos da base de conhecimento com busca híbrida: palavras e pedaços de palavra, um classificador treinado com exemplos e correções, e embeddings. Mensagem curta herda o assunto da conversa.
+- Pede a resposta ao primeiro motor de uma lista configurável: modelos de linguagem em nuvem, um adaptador LoRA treinado por mim e, opcionalmente, qualquer API compatível com a da OpenAI. Se um motor falha, estoura a cota ou tem a resposta barrada, passa para o próximo. Cada motor tem fila, limite por minuto e por dia, e o estado real (pausa, cota, erros, latência) aparece num comando de diagnóstico.
+- Confere a resposta contra a base antes de enviar: números, preços, links, canais, nomes de botões, promessas que o atendimento não pode fazer e quanto o texto foge dos artigos. Barrada em todos os motores, sai o texto aprovado do artigo ou a equipe é chamada.
+- Ações com efeito (trocar a máquina vinculada a uma licença, procurar um pedido, chamar a equipe, fechar o ticket no prazo que a equipe deu) são decididas por código. A IA só aponta o assunto.
+- Memória por ticket com resumo, avaliações e expiração. A equipe corrige respostas; a correção vira proposta, é testada numa cópia da base e só entra com aprovação.
+- Treino contínuo em processo separado: cenários sintéticos, avaliação cruzada entre modelos e sugestões que o responsável aprova ou recusa.
 
-| Comando | Acesso | Descrição |
-|---------|--------|-----------|
-| `!ajuda` | Todos | Exibe a central de ajuda, adaptada ao cargo/nível do usuário. Também disponível como `!help` e `!comandos`. |
-| `!regras` | Todos | Publica o painel de regras do servidor. |
-| `!divulgacao` | Todos | Publica informações sobre divulgação e solicitação da tag Creator. |
-| `!cargos` | Todos | Publica o painel de escolha de cargos por reação. |
-| `!ticket` | Administração | Publica a Central de Atendimento com seleção de categoria de ticket. Requer permissão `Gerenciar servidor`. |
-| `!armadilha` | Administração | Publica o aviso/configuração do canal armadilha. Requer permissão `Gerenciar servidor`. |
-| `!status` | Administração | Mostra ping, módulos carregados, status do monitor do YouTube, tickets abertos e uptime. Requer permissão `Gerenciar servidor`. |
-| `!ticketinfo <id>` | Staff/Admin | Consulta informações de um ticket específico no histórico. |
-| `!tickets <membro>` | Staff/Admin | Lista tickets registrados de um membro. |
-| `!infracoes <membro>` | Staff/Admin | Lista infrações registradas de um membro. |
-| `!historico <membro>` | Staff/Admin | Mostra um resumo de tickets, infrações, booster e datas do membro. |
-| `!stats` | Staff/Admin | Exibe estatísticas gerais do servidor e dos sistemas do bot. |
-| `!testvideo` | Testes/desenvolvimento | Dispara manualmente uma notificação de vídeo usando o último vídeo encontrado no YouTube. |
-| `!testlive` | Testes/desenvolvimento | Dispara manualmente uma notificação de live usando o último vídeo encontrado no YouTube. |
+### Assistente no privado da equipe
+No privado (DM), o responsável conversa com o bot em linguagem natural:
+- Pergunta qualquer coisa: o bot responde pela base de conhecimento, pesquisa quando a base não tem a resposta e guarda as correções como proposta para aprovação.
+- Dá ordens sobre os tickets sem abrir o Discord do cliente: "fala pro fulano que…", "o que o fulano quer?", "fecha o ticket do fulano". O bot acha o ticket pelo nome do cliente, mesmo com erro de digitação.
+- Testa o atendimento: `testar <pergunta>` (com print, se quiser) e `simular`, uma conversa inteira em que o bot lembra o que foi dito, sem tocar em clientes.
+- Acompanha e melhora: lista do que o bot não soube responder, base de conhecimento com versões e desfazer, relatório da semana, prova rápida sem gastar IA e qual motor está respondendo.
+- Consulta as vendas por período em linguagem natural ("quanto vendeu semana passada?").
 
-## Arquitetura
+### Tickets e transcripts
 
-O projeto utiliza uma arquitetura modular baseada em Cogs do discord.py. Cada módulo concentra uma área funcional do bot, enquanto `main.py` inicializa o cliente, configura intents e carrega os Cogs.
+- Tickets da comunidade com menu de categorias, formulário, numeração, botões de assumir, liberar e fechar, e avaliação de 1 a 5 por mensagem direta (herdado da v1).
+- Tickets de suporte em tópicos, atendidos pela IA e pela equipe. A equipe pode mandar o bot fechar, ficar quieto ou continuar, e dar prazo ("se não responder até as 19h, fecha").
+- Fechamento salva o transcript em HTML (todo conteúdo do Discord escapado, sem script), publica num site de consulta, registra no canal de log, manda o link ao cliente e só então apaga o tópico. Se não conseguir salvar, apenas tranca e arquiva.
+
+### Moderação
+
+- Anti-spam com punição progressiva, canal armadilha, controle de mídia e comandos de moderação com checagem de hierarquia (v1).
+- Moderação do chat da loja: anúncio de venda por fora, convite e link solto.
+- Ordens da equipe ao bot em linguagem natural (apagar mensagens, castigo, expulsar, banir, consultar licença), com checagem de permissão e confirmação quando a ação é grande.
+- Verificação de membros: o resultado vem de um site de verificação e a equipe recebe o resumo. O IP é guardado só como HMAC e mostrado mascarado.
+- Os eventos de cada servidor são separados no `main.py`: moderação e logs da comunidade não agem no servidor da loja.
+
+### Logs
+
+Entrada e saída de membros, mensagens apagadas e editadas, voz, cargos e apelidos (com consulta ao audit log), boosters, tickets abertos e fechados, infrações e avaliações.
+
+### Integrações
+
+- YouTube Data API: aviso de vídeos e lives novos.
+- Pagamentos: o bot lê os pedidos confirmados que o sistema de pagamento publica num canal, gera a licença numa API de licenças e entrega no carrinho do comprador. Cada pedido é entregue uma vez só, mesmo depois de queda ou troca de servidor.
+- Banco Postgres gerenciado (TLS com verificação de certificado) para o lease, o estado, os transcripts e a verificação; SQLite local para a memória do atendimento.
+
+### Automações
+
+- Entrega de licenças e releitura periódica dos pedidos para recuperar os que chegaram com o bot fora.
+- Liberação da versão gratuita do software a partir de prints, lidos com OCR local.
+- Sorteios com limite de vagas.
+- Relatório de vendas por período pedido em linguagem natural no privado do responsável ("quanto vendeu semana passada?").
+- Pulso de saúde para o monitor do servidor e relatório diário do treino.
+
+### Recuperação após queda
+
+Ao ligar (depois de uma queda ou de uma troca de servidor):
+
+- tickets em que o cliente falou por último há até 12 h recebem resposta; os mais antigos vão numa lista para o responsável;
+- pedidos das últimas 24 h são relidos e o que já foi entregue não repete;
+- prints de liberação são relidos a partir do último processado;
+- verificações pendentes são processadas exatamente uma vez.
+
+### Contingência com troca automática de servidor
+
+O bot roda num servidor principal e tem uma reserva em nuvem. Só um atende por vez:
+
+- **Lease com época (fencing)** num banco gerenciado. O líder renova a cada 30 s; o lease vale 8 min. O servidor principal é o preferido; a reserva só assume com o lease vencido há mais de 2 min, então uma oscilação curta de rede não liga um segundo bot.
+- **Nunca dois bots:** o líder que não consegue renovar para sozinho antes de o lease vencer (pelo relógio monotônico local), e a reserva nunca pega um lease que o principal ainda não segurou.
+- **Ações que não podem repetir** (entregar uma licença) passam por uma reivindicação gravada com a época atual. Se o mesmo pedido já foi pego em outra época, o bot avisa o responsável em vez de entregar de novo.
+- **Estado junto com a liderança:** os arquivos SQLite e JSON vão para o banco a cada 5 min e na troca, com hash e checagem de integridade. Quem assume recebe o estado antes de ligar o bot e guarda uma cópia do que tinha. Época velha nunca sobrescreve época nova.
+- **Volta automática:** quando o principal fica estável por 10 min, a reserva fecha o bot, envia o estado e libera o lease.
+
+Publicação: um script roda a suíte de testes antes de trocar o código no servidor e volta a versão anterior se o bot não subir.
+
+### Arquitetura
+
+```mermaid
+flowchart LR
+    discord["Discord: comunidade e loja"]
+
+    subgraph principal["Servidor principal"]
+        vigiaP["Vigia: lease e estado"]
+        botP["Bot: cogs de tickets, IA, moderação, logs, vendas"]
+        localP[("SQLite e JSON locais")]
+        treino["Treino contínuo"]
+        vigiaP --> botP
+        botP --> localP
+        treino --> localP
+    end
+
+    subgraph reserva["Reserva em nuvem"]
+        vigiaR["Vigia em espera"]
+        botR["Bot, ligado só quando assume"]
+        vigiaR -.-> botR
+    end
+
+    banco[("Banco gerenciado: lease, época, ações feitas, estado, transcripts")]
+    ia["Modelos de IA em nuvem"]
+    apis["APIs externas: YouTube, licenças"]
+    site["Site de transcripts e verificação"]
+
+    discord <--> botP
+    discord -.- botR
+    vigiaP <-->|"renova lease, envia estado"| banco
+    vigiaR <-->|"pulso, recebe estado ao assumir"| banco
+    botP --> ia
+    botP --> apis
+    botP -->|"transcript"| banco
+    site -->|"leitura"| banco
+```
+
+### Desafios técnicos resolvidos
+
+**Dois bots ligados ao mesmo tempo numa troca de servidor.** Com a reserva assumindo por tempo, uma queda de rede do principal podia deixar os dois atendendo.
+Solução: lease com época no Postgres, usando o relógio do banco para o vencimento e o relógio monotônico local para a autoparada do líder antes do vencimento; a reserva espera um intervalo extra e não pega lease de época 0.
+Teste: 14 testes de integração contra um Postgres real, num grupo separado do de produção e com tempos de segundos: queda do principal, oscilação curta, principal que pisca, volta só com estabilidade, líder sem banco que para sozinho, troca manual, reinício do processo, e um ciclo completo com dois bots falsos (principal, queda, reserva, volta) conferindo que nunca houve dois ligados. Rodou duas vezes seguidas sem falha. Ainda falta um failover real em produção.
+
+**Licença entregue duas vezes depois de uma troca.** O pedido pode estar no meio da entrega quando a liderança muda.
+Solução: antes de gerar a licença, o bot reivindica a chave do pedido com a época atual; a gravação só passa se ele ainda for o líder. A mesma época pode tentar de novo (falha da API), outra época não.
+Teste: teste de integração de reivindicação entre épocas e testes do fluxo de venda com API fora do ar e erro incerto (não repete a criação).
+
+**Estado local consistente na troca.** Copiar um SQLite com o bot escrevendo dá arquivo corrompido.
+Solução: cópia pela API de backup do SQLite, SHA-256 e `integrity_check` antes de aplicar, escrita atômica, cópia do estado anterior e condição no banco para época velha não sobrescrever nova.
+Teste: estado vai e volta entre os dois lados, época velha é recusada, estado corrompido é recusado sem trocar nenhum arquivo.
+
+**Pedido ignorado em silêncio.** Um tipo de pedido fora do formato esperado era descartado sem aviso.
+Solução: leitura tolerante do formato real, aviso à equipe quando não reconhece o pedido e releitura do canal a cada 2 min.
+Teste: testes com pedidos no formato real, formato desconhecido, pedido já entregue e pagamento de outro comprador.
+
+**Ticket sem resposta durante a queda.** Quem escreveu com o bot fora ficava esperando.
+Solução: ao ligar, o bot procura tópicos em que a última mensagem é do cliente e responde pelo caminho normal; responder deixa o bot como última mensagem, então religar de novo não duplica.
+Teste: teste de recuperação que confere uma resposta só por ticket.
+
+**IA prometendo o que o atendimento não faz.** Em conversas reais, os modelos prometiam desempenho, diziam que tinham chamado a equipe sem chamar ou citavam preço e link fora da base.
+Solução: conferência da resposta contra a base, ações decididas por código e texto aprovado como saída quando todos os motores são barrados.
+Teste: 74 testes do atendimento e conjuntos de prova com casos reais anonimizados.
+
+**Busca escolhendo o artigo errado.** Só palavras acertava 96,3% de 245 perguntas rotuladas.
+Solução: busca híbrida (palavras e os 3 artigos mais próximos por embeddings), com vetores refeitos em segundo plano e nova tentativa depois de limite de taxa.
+Teste: medição nos 245 casos (100% com a busca híbrida) e testes de cache, falha sem chave e nova tentativa.
+
+**Modelo devolvendo o esquema JSON junto com a resposta.** Um dos modelos ecoava o esquema pedido ou omitia campos.
+Solução: limpeza do eco, conferência dos campos obrigatórios e troca para o próximo motor.
+Teste: testes de ordem dos motores, JSON ilegível e campo faltando.
+
+### Testes
+
+311 métodos de teste em 20 arquivos (contagem de `def test_` no código atual; 213 assíncronos). Usam dublês no lugar do Discord e das APIs. Os 14 de contingência precisam de um Postgres de teste e são pulados sem ele. A suíte roda no servidor antes de cada publicação.
+
+## Versão 1: o código deste repositório
+
+O código daqui é a primeira versão do bot, só com a parte de comunidade. Ele roda sozinho com um token de bot e uma chave da YouTube Data API.
+
+### O que ela faz
+
+**Tickets**
+- Central de atendimento com menu de categorias: Dúvida, Sorteio, Reportar alguém e Tag criador.
+- Formulário (modal) antes de abrir as categorias que pedem um resumo.
+- Numeração sequencial, botões para assumir, liberar e fechar o ticket.
+- Transcript em `.txt` gerado antes do fechamento e enviado ao canal de log.
+- Pedido de avaliação (1 a 5 estrelas) por DM ao dono do ticket depois do fechamento.
+
+**Moderação**
+- Anti-spam: flood, mensagens repetidas, excesso de menções, convites de outros servidores e links suspeitos. Punição progressiva: aviso, timeout de 10 min, timeout de 1 h e expulsão.
+- Canal armadilha: quem não é staff e escreve nele é expulso.
+- Controle de mídia: imagens e vídeos anexados só são aceitos nos canais liberados em `config.py`.
+- Comandos `!ban`, `!kick`, `!timeout`, `!untimeout` e `!warn`, com checagem de hierarquia de cargos e registro da infração.
+
+**Logs**
+- Entrada e saída de membros, mensagem de boas-vindas e cargo automático.
+- Mensagens apagadas e editadas, entrada/saída de canais de voz, mudanças de cargo e apelido (com consulta ao audit log).
+- Cargo e log de booster.
+
+**Outros**
+- Cargos por reação.
+- Monitor do YouTube (YouTube Data API v3, a cada 2 minutos) que avisa vídeos e lives novos mencionando o cargo de notificação.
+- Ajuda (`!ajuda`) que muda conforme o nível de quem pede: membro, staff ou administração.
+- Consultas de histórico para a staff.
+
+**Persistência.** Não há banco de dados. Contadores, tickets, infrações, boosters e avaliações são gravados como mensagens/embeds em canais privados do próprio servidor e relidos pelo bot (`utils/discord_db.py`). É simples de hospedar, mas fica limitado pela velocidade de leitura do histórico do Discord. A versão atual trocou isso por SQLite local e Postgres.
+
+### Comandos
+
+| Comando | Quem pode usar | O que faz |
+|---------|----------------|-----------|
+| `!ajuda` (`!help`, `!comandos`) | Todos | Central de ajuda conforme o cargo. |
+| `!regras` | Todos | Publica o painel de regras. |
+| `!divulgacao` | Todos | Publica as regras de divulgação e da tag Creator. |
+| `!cargos` | Todos | Publica o painel de cargos por reação. |
+| `!ticket` | Gerenciar servidor | Publica a central de atendimento. |
+| `!armadilha` | Gerenciar servidor | Publica o aviso do canal armadilha. |
+| `!status` | Gerenciar servidor | Ping, módulos carregados, monitor do YouTube, tickets abertos e uptime. |
+| `!testvideo`, `!testlive` | Gerenciar servidor | Dispara a notificação do último vídeo como vídeo ou como live. |
+| `!ban`, `!kick`, `!timeout`, `!untimeout`, `!warn` | Staff com a permissão correspondente | Moderação manual com registro. |
+| `!ticketinfo <id>`, `!tickets <membro>`, `!infracoes <membro>`, `!historico <membro>` | Staff | Consultas no histórico. |
+| `!stats`, `!avaliacoes <staff>`, `!userinfo <membro>` | Staff | Estatísticas, avaliações de atendimento e resumo de um membro. |
+
+"Staff" = administrador, quem tem Gerenciar servidor/Gerenciar mensagens ou um dos cargos de equipe listados em `cogs/moderacao.py` e `cogs/ticket.py`.
+
+### Estrutura
 
 ```text
-YoshiBot/
-├── main.py
-├── config.py
-├── requirements.txt
-├── discloud.config
-├── cogs/
-│   ├── ajuda.py
-│   ├── antispam.py
-│   ├── armadilha.py
-│   ├── booster.py
-│   ├── cargos.py
-│   ├── consultas.py
-│   ├── entradaEsaida.py
-│   ├── erros.py
-│   ├── informacoes.py
-│   ├── midia.py
-│   ├── status.py
-│   ├── ticket.py
-│   └── youtube.py
-├── utils/
-│   ├── discord_db.py
-│   ├── logs.py
-│   └── transcript.py
-├── img/
-│   └── yoshi_overlay_fade.gif
-└── docs/
-    └── screenshots/
+main.py            inicia o bot e carrega os cogs
+config.py          variáveis de ambiente e IDs de canais/cargos do servidor
+cogs/              um módulo por área (ticket, antispam, moderacao, youtube, ...)
+utils/
+  discord_db.py    leitura e escrita dos registros nos canais de log
+  logs.py          envio padronizado de logs
+  transcript.py    geração do transcript dos tickets
+img/               GIF usado no painel de tickets
+tests/             testes unittest
 ```
 
-## Tecnologias
+### Tecnologias
 
-- Python
-- discord.py
-- asyncio
-- aiohttp
-- python-dotenv
-- YouTube Data API v3
-- Discloud
-- Git/GitHub
+Python 3.10+, discord.py 2.x, aiohttp, python-dotenv, YouTube Data API v3. A v1 era hospedada na Discloud (`discloud.config`).
 
-## Destaques técnicos
+### Como rodar
 
-- Arquitetura modular baseada em Cogs, separando tickets, moderação, YouTube, cargos, logs e consultas.
-- Programação assíncrona com `async`/`await` para lidar com eventos do Discord e chamadas externas.
-- Consumo da YouTube Data API v3 com `aiohttp` para monitoramento automático de vídeos e lives.
-- Gerenciamento de eventos do Discord como entrada/saída de membros, reações, mensagens e atualização de booster.
-- Controle de permissões para comandos administrativos e consultas de staff.
-- Uso de Views persistentes, Buttons, Selects e Modals no sistema de tickets.
-- Automações de moderação com registro de infrações e punições progressivas.
-- Geração automática de transcripts antes do fechamento de tickets.
-- Tratamento centralizado de erros de comandos com envio de logs.
-- Persistência de contador e registros utilizando canais privados do próprio Discord.
-- Deploy em produção 24/7 na Discloud.
+O bot foi feito para um servidor específico: os IDs de canais e cargos estão em `config.py` e, em parte, direto nos cogs (`cargos.py`, `entradaEsaida.py`, `moderacao.py`, `ticket.py`). Para usar em outro servidor é preciso trocar esses IDs.
 
-## Configuração local
+1. Crie a aplicação no Discord Developer Portal e ative as intents privilegiadas (o bot usa `Intents.all()`: membros, presença e conteúdo de mensagens).
+2. Instale as dependências em um ambiente virtual:
 
-1. Instale as dependências:
+   ```bash
+   python -m venv .venv
+   .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
+   ```
+
+3. Copie `.env.example` para `.env` e preencha:
+
+   | Variável | Uso |
+   |----------|-----|
+   | `DISCORD_TOKEN` | Token do bot. |
+   | `YOUTUBE_API_KEY` | Chave da YouTube Data API v3. |
+
+4. Rode `python main.py`.
+
+O `.env` está no `.gitignore`; não versione o token.
+
+### Testes e CI
 
 ```bash
-pip install -r requirements.txt
+python -m compileall -q .
+python -m unittest discover -s tests -t .
 ```
 
-2. Crie um arquivo `.env` local com base em `.env.example`:
+A suíte ainda é pequena (cobre a permissão dos comandos de teste do YouTube) e não conecta ao Discord. O workflow em `.github/workflows/ci.yml` roda esses dois comandos e o gitleaks nos commits novos de cada push e pull request.
 
-```env
-DISCORD_TOKEN=
-YOUTUBE_API_KEY=
-```
+### Deploy na Discloud
 
-3. Execute o bot:
-
-```bash
-python main.py
-```
-
-## Variáveis de ambiente
-
-| Variável | Descrição |
-|----------|-----------|
-| `DISCORD_TOKEN` | Token do bot no Discord. |
-| `YOUTUBE_API_KEY` | Chave da YouTube Data API v3 usada pelo monitor de vídeos e lives. |
+O deploy da v1 era manual, por zip. A pasta `deploys discloud/` guarda os zips localmente (eles não vão para o Git); o checklist do que não pode ir no zip está em [`deploys discloud/README.md`](deploys%20discloud/README.md).
 
 ## Licença
 
-Este projeto está licenciado sob a licença MIT. Consulte o arquivo `LICENSE`.
+O código da v1 está sob a licença MIT. Veja [LICENSE](LICENSE). A licença não cobre a versão atual, que é privada.
