@@ -11,7 +11,7 @@ Comunidade: https://discord.gg/2AHxXhb8Sh
 | Código | Aberto, licença MIT | Privado (repositório separado) |
 | Época | Agosto de 2026 | Em produção, atualizada até dezembro de 2026 |
 | Escopo | Comunidade: tickets, anti-spam, moderação, logs, cargos, YouTube | Tudo da v1 mais atendimento com IA, loja, recuperação após queda e contingência |
-| Testes | 2 (permissões dos comandos de teste do YouTube) | 311 métodos de teste |
+| Testes | 2 (permissões dos comandos de teste do YouTube) | 356 testes na suíte |
 
 O código atual fica privado porque é o atendimento de uma loja ativa: tem a base de suporte, regras comerciais e configuração de produção. Este repositório guarda o código da v1, que continua funcional, e a descrição da versão atual com o que existe no código dela. Nada do código privado foi copiado para cá.
 
@@ -83,12 +83,12 @@ Ao ligar (depois de uma queda ou de uma troca de servidor):
 O bot roda num servidor principal e tem uma reserva em nuvem. Só um atende por vez:
 
 - **Lease com época (fencing)** num banco gerenciado. O líder renova a cada 30 s; o lease vale 8 min. O servidor principal é o preferido; a reserva só assume com o lease vencido há mais de 2 min, então uma oscilação curta de rede não liga um segundo bot.
-- **Nunca dois bots:** o líder que não consegue renovar para sozinho antes de o lease vencer (pelo relógio monotônico local), e a reserva nunca pega um lease que o principal ainda não segurou.
+- **Evitar dois bots ao mesmo tempo:** o líder confere o próprio prazo numa tarefa separada e para sozinho antes de o lease vencer (pelo relógio monotônico local, contando do envio de cada renovação), e a reserva nunca pega um lease que o principal ainda não segurou. As vendas têm uma segunda proteção: cada pedido é reivindicado com a época do líder, então um líder antigo não entrega licença duplicada. O que isso não cobre: relógio do sistema congelado ou o processo inteiro parado (por exemplo, máquina suspensa).
 - **Ações que não podem repetir** (entregar uma licença) passam por uma reivindicação gravada com a época atual. Se o mesmo pedido já foi pego em outra época, o bot avisa o responsável em vez de entregar de novo.
 - **Estado junto com a liderança:** os arquivos SQLite e JSON vão para o banco a cada 5 min e na troca, com hash e checagem de integridade. Quem assume recebe o estado antes de ligar o bot e guarda uma cópia do que tinha. Época velha nunca sobrescreve época nova.
 - **Volta automática:** quando o principal fica estável por 10 min, a reserva fecha o bot, envia o estado e libera o lease.
 
-Publicação: um script roda a suíte de testes antes de trocar o código no servidor e volta a versão anterior se o bot não subir.
+Publicação: um script roda os testes dos módulos principais no servidor antes de trocar o código, guarda a versão anterior e volta para ela se o bot não subir.
 
 ### Arquitetura
 
@@ -163,7 +163,7 @@ Teste: testes de ordem dos motores, JSON ilegível e campo faltando.
 
 ### Testes
 
-311 métodos de teste em 20 arquivos (contagem de `def test_` no código atual; 213 assíncronos). Usam dublês no lugar do Discord e das APIs. Os 14 de contingência precisam de um Postgres de teste e são pulados sem ele. A suíte roda no servidor antes de cada publicação.
+A suíte tem 319 métodos de teste em 21 arquivos (217 assíncronos) e roda 356 testes (algumas classes herdam testes); contagem de 18/12/2026. Usam dublês no lugar do Discord e das APIs. Os 14 de contingência ao vivo precisam de um Postgres de teste e são pulados sem ele. A suíte roda no servidor antes de cada publicação.
 
 ## Versão 1: o código deste repositório
 
