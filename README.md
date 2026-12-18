@@ -110,7 +110,7 @@ flowchart LR
     site["Site de transcripts e verificação"]
 
     discord <--> botP
-    discord <-.-> botR
+    discord -.- botR
     vigiaP <-->|"renova lease, envia estado"| banco
     vigiaR <-->|"pulso, recebe estado ao assumir"| banco
     botP --> ia
