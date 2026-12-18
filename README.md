@@ -32,7 +32,7 @@ Descrição feita a partir do código e dos testes do repositório privado (deze
 ### Assistente no privado da equipe
 No privado (DM), o responsável conversa com o bot em linguagem natural:
 - Pergunta qualquer coisa: o bot responde pela base de conhecimento, pesquisa quando a base não tem a resposta e guarda as correções como proposta para aprovação.
-- Dá ordens sobre os tickets sem abrir o Discord do cliente: "fala pro fulano que…", "o que o fulano quer?", "fecha o ticket do fulano". O bot identifica o ticket pelo nome, mesmo com erro de digitação, e confirma antes de agir.
+- Dá ordens sobre os tickets sem abrir o Discord do cliente: "fala pro fulano que…", "o que o fulano quer?", "fecha o ticket do fulano". O bot acha o ticket pelo nome do cliente, mesmo com erro de digitação.
 - Testa o atendimento: `testar <pergunta>` (com print, se quiser) e `simular`, uma conversa inteira em que o bot lembra o que foi dito, sem tocar em clientes.
 - Acompanha e melhora: lista do que o bot não soube responder, base de conhecimento com versões e desfazer, relatório da semana, prova rápida sem gastar IA e qual motor está respondendo.
 - Consulta as vendas por período em linguagem natural ("quanto vendeu semana passada?").
